@@ -61,8 +61,7 @@ class ApiClient {
         body: jsonEncode(body),
       ));
 
-  Future<Map<String, dynamic>> delete(String path) =>
-      _send(() => _http.delete(_uri(path), headers: _headers));
+  Future<Map<String, dynamic>> delete(String path) => _send(() => _http.delete(_uri(path), headers: _headers));
 
   /// Upload a single file as multipart field `file`.
   Future<Map<String, dynamic>> upload(String path, {required Uint8List bytes, required String filename}) {

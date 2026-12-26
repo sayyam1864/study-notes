@@ -35,9 +35,9 @@ class SharedScreen extends StatelessWidget {
                 separatorBuilder: (_, __) => const SizedBox(height: 14),
               )
             else if (notes.isEmpty)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: EmptyState(
+              SliverCenterFill(
+                trailingExtent: bottomNavClearance(context),
+                child: const EmptyState(
                   icon: Icons.people_outline_rounded,
                   title: 'Nothing shared yet',
                   message: 'When someone shares a note with your email address, it will show up here.',
@@ -87,7 +87,9 @@ class _SharedCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(note.sharedByName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    Text(note.sharedByName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: a.textPrimary, fontWeight: FontWeight.w700, fontSize: 13.5)),
                     Text('Shared ${relativeDate(note.sharedAt).toLowerCase()}', style: text.bodySmall),
                   ],

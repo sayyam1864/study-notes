@@ -68,7 +68,8 @@ class _Logo extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: a.accentGradient,
             borderRadius: BorderRadius.circular(14),
-            boxShadow: a.highContrast ? null : [BoxShadow(color: a.accent.withValues(alpha: 0.5), blurRadius: 24, offset: const Offset(0, 8))],
+            boxShadow:
+                a.highContrast ? null : [BoxShadow(color: a.accent.withValues(alpha: 0.5), blurRadius: 24, offset: const Offset(0, 8))],
           ),
           child: Icon(Icons.auto_stories_rounded, color: a.onAccent, size: 26),
         ),
@@ -437,7 +438,8 @@ class _SignupScreenState extends State<SignupScreen> {
                   validator: (v) => v != _password.text ? "Passwords don't match." : null,
                 ),
                 const SizedBox(height: 24),
-                PrimaryButton(label: 'Create account', icon: Icons.arrow_forward_rounded, loading: _loading, onPressed: _submit, expand: true),
+                PrimaryButton(
+                    label: 'Create account', icon: Icons.arrow_forward_rounded, loading: _loading, onPressed: _submit, expand: true),
                 const SizedBox(height: 18),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,

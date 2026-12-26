@@ -43,8 +43,7 @@ class _NotesScreenState extends State<NotesScreen> {
   /// linkable and works with the browser's back button.
   SubjectSelection _localSubject = const AllSubjects();
 
-  SubjectSelection get _subject =>
-      widget.favoritesOnly ? _localSubject : SubjectSelection.parse(widget.subjectFilter);
+  SubjectSelection get _subject => widget.favoritesOnly ? _localSubject : SubjectSelection.parse(widget.subjectFilter);
 
   void _selectSubject(SubjectSelection s) {
     if (widget.favoritesOnly) {
@@ -195,7 +194,9 @@ class _NotesScreenState extends State<NotesScreen> {
             onChanged: (v) => setState(() => _query = v),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: widget.favoritesOnly ? 'Search favourites' : (MediaQuery.sizeOf(context).width >= 720 ? 'Search notes  (Ctrl+K)' : 'Search notes'),
+              hintText: widget.favoritesOnly
+                  ? 'Search favourites'
+                  : (MediaQuery.sizeOf(context).width >= 720 ? 'Search notes  (Ctrl+K)' : 'Search notes'),
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: _query.isEmpty
                   ? null
@@ -341,7 +342,9 @@ class _NotesScreenState extends State<NotesScreen> {
       return [_grid(context, settings, List.generate(6, (_) => const NoteCardSkeleton()))];
     }
     if (!store.loaded && store.error != null) {
-      return [SliverFillRemaining(hasScrollBody: false, child: ErrorState(message: store.error!, onRetry: store.loadAll))];
+      return [
+        SliverCenterFill(trailingExtent: bottomNavClearance(context), child: ErrorState(message: store.error!, onRetry: store.loadAll))
+      ];
     }
     if (visible.isEmpty) {
       final Widget empty;
@@ -366,7 +369,7 @@ class _NotesScreenState extends State<NotesScreen> {
           action: PrimaryButton(label: 'Write a note', icon: Icons.add_rounded, onPressed: () => context.push('/notes/new')),
         );
       }
-      return [SliverFillRemaining(hasScrollBody: false, child: empty)];
+      return [SliverCenterFill(trailingExtent: bottomNavClearance(context), child: empty)];
     }
     final compact = settings.view == NotesView.list;
     return [

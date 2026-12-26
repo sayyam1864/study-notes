@@ -1,7 +1,6 @@
 import 'dart:convert';
 
-DateTime _date(Object? value) =>
-    value is String ? (DateTime.tryParse(value)?.toLocal() ?? DateTime.now()) : DateTime.now();
+DateTime _date(Object? value) => value is String ? (DateTime.tryParse(value)?.toLocal() ?? DateTime.now()) : DateTime.now();
 
 class AppUser {
   const AppUser({required this.id, required this.email, required this.displayName});
@@ -85,8 +84,7 @@ class Subject {
         noteCount: (json['note_count'] as int?) ?? 0,
       );
 
-  Subject copyWith({int? noteCount}) =>
-      Subject(id: id, name: name, color: color, icon: icon, noteCount: noteCount ?? this.noteCount);
+  Subject copyWith({int? noteCount}) => Subject(id: id, name: name, color: color, icon: icon, noteCount: noteCount ?? this.noteCount);
 }
 
 class Note {
@@ -128,9 +126,7 @@ class Note {
         shareCount: (json['share_count'] as int?) ?? 0,
         createdAt: _date(json['created_at']),
         updatedAt: _date(json['updated_at']),
-        files: ((json['files'] as List?) ?? const [])
-            .map((f) => Attachment.fromJson(f as Map<String, dynamic>))
-            .toList(),
+        files: ((json['files'] as List?) ?? const []).map((f) => Attachment.fromJson(f as Map<String, dynamic>)).toList(),
       );
 
   Note copyWith({bool? isFavorite, int? subjectId, bool clearSubject = false, List<Attachment>? files}) => Note(
@@ -186,9 +182,7 @@ class SharedNote {
       sharedByEmail: (by['email'] as String?) ?? '',
       sharedAt: _date(json['shared_at']),
       updatedAt: _date(json['updated_at']),
-      files: ((json['files'] as List?) ?? const [])
-          .map((f) => Attachment.fromJson(f as Map<String, dynamic>))
-          .toList(),
+      files: ((json['files'] as List?) ?? const []).map((f) => Attachment.fromJson(f as Map<String, dynamic>)).toList(),
     );
   }
 }

@@ -212,7 +212,8 @@ class AttachmentTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: a.textPrimary, fontWeight: FontWeight.w600)),
+                Text(name,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: a.textPrimary, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text(
                   [isPdf ? 'PDF document' : 'Image', formatBytes(size), if (badge != null) badge!].join(' · '),

@@ -72,8 +72,7 @@ class NoteActions {
     }
   }
 
-  static Future<void> share(BuildContext context, Note note) =>
-      showDialog(context: context, builder: (_) => _ShareDialog(note: note));
+  static Future<void> share(BuildContext context, Note note) => showDialog(context: context, builder: (_) => _ShareDialog(note: note));
 }
 
 class _ShareDialog extends StatefulWidget {

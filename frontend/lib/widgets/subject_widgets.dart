@@ -42,9 +42,7 @@ class SubjectBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.32),
         gradient: a.highContrast ? null : LinearGradient(colors: [color, Color.lerp(color, Colors.black, 0.25)!]),
         color: a.highContrast ? color : null,
-        boxShadow: a.highContrast
-            ? null
-            : [BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 14, offset: const Offset(0, 6))],
+        boxShadow: a.highContrast ? null : [BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 14, offset: const Offset(0, 6))],
       ),
       child: Icon(icon, color: Colors.white, size: size * 0.5),
     );
@@ -130,7 +128,8 @@ class _SubjectEditorState extends State<_SubjectEditor> {
                       autofocus: true,
                       maxLength: 60,
                       textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(labelText: 'Name', hintText: 'e.g. Human-Computer Interaction', errorText: _error, counterText: ''),
+                      decoration: InputDecoration(
+                          labelText: 'Name', hintText: 'e.g. Human-Computer Interaction', errorText: _error, counterText: ''),
                       onSubmitted: (_) => _save(),
                     ),
                   ),

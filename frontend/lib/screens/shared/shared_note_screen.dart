@@ -92,7 +92,8 @@ class _SharedNoteScreenState extends State<SharedNoteScreen> {
     }
     final note = context.select<NotesStore, SharedNote?>((s) => s.sharedById(widget.noteId));
     if (note == null) {
-      return Scaffold(body: _error != null ? ErrorState(message: _error!, onRetry: _fetch) : const Center(child: CircularProgressIndicator()));
+      return Scaffold(
+          body: _error != null ? ErrorState(message: _error!, onRetry: _fetch) : const Center(child: CircularProgressIndicator()));
     }
     final a = context.aurora;
     final text = Theme.of(context).textTheme;
@@ -141,7 +142,8 @@ class _SharedNoteScreenState extends State<SharedNoteScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('Shared by ${note.sharedByName}', style: TextStyle(color: a.textPrimary, fontWeight: FontWeight.w700)),
+                                    Text('Shared by ${note.sharedByName}',
+                                        style: TextStyle(color: a.textPrimary, fontWeight: FontWeight.w700)),
                                     Text('${note.sharedByEmail} · ${relativeDate(note.sharedAt)}', style: text.bodySmall),
                                   ],
                                 ),

@@ -28,9 +28,8 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.aurora;
     final enabled = onPressed != null && !loading;
-    final gradient = tone == ButtonTone.danger
-        ? LinearGradient(colors: [a.danger, Color.lerp(a.danger, Colors.black, 0.15)!])
-        : a.accentGradient;
+    final gradient =
+        tone == ButtonTone.danger ? LinearGradient(colors: [a.danger, Color.lerp(a.danger, Colors.black, 0.15)!]) : a.accentGradient;
     final radius = BorderRadius.circular(compact ? 12 : 14);
 
     final child = Row(

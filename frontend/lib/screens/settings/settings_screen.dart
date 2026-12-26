@@ -52,8 +52,7 @@ class SettingsScreen extends StatelessWidget {
               SegmentedButton<TextSize>(
                 showSelectedIcon: false,
                 segments: [
-                  for (final t in TextSize.values)
-                    ButtonSegment(value: t, label: Text(t.label, style: TextStyle(fontSize: 13 * t.scale))),
+                  for (final t in TextSize.values) ButtonSegment(value: t, label: Text(t.label, style: TextStyle(fontSize: 13 * t.scale))),
                 ],
                 selected: {s.textSize},
                 onSelectionChanged: (v) => s.setTextSize(v.first),
@@ -71,7 +70,8 @@ class SettingsScreen extends StatelessWidget {
                   runSpacing: 10,
                   children: [
                     for (final m in ColorBlindMode.values)
-                      SizedBox(width: w, child: _ColorModeOption(mode: m, selected: s.colorBlindMode == m, onTap: () => s.setColorBlindMode(m))),
+                      SizedBox(
+                          width: w, child: _ColorModeOption(mode: m, selected: s.colorBlindMode == m, onTap: () => s.setColorBlindMode(m))),
                   ],
                 );
               }),

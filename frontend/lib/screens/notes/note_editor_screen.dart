@@ -244,10 +244,13 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
   Widget build(BuildContext context) {
     if (_notFound) return const NotFoundScreen(title: 'Note not found');
     if (_loadError != null) {
-      return Scaffold(body: ErrorState(message: _loadError!, onRetry: () {
-        setState(() => _loadError = null);
-        _load();
-      }));
+      return Scaffold(
+          body: ErrorState(
+              message: _loadError!,
+              onRetry: () {
+                setState(() => _loadError = null);
+                _load();
+              }));
     }
     if (_controller == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
 
@@ -341,6 +344,36 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
 
   Widget _toolbar(BuildContext context, bool mobile) {
     final a = context.aurora;
+    final toolbar = QuillSimpleToolbar(
+      controller: _controller!,
+      config: QuillSimpleToolbarConfig(
+        // Always the Wrap layout: the library's single-row mode measures its
+        // buttons up front and overflows by a few pixels. On phones the Wrap
+        // sits in a horizontal scroll view, so it lays out as one scrolling row.
+        multiRowsDisplay: true,
+        showAlignmentButtons: true,
+        showSearchButton: false,
+        showSubscript: false,
+        showSuperscript: false,
+        showDirection: false,
+        showSmallButton: false,
+        showLineHeightButton: false,
+        color: Colors.transparent,
+        sectionDividerColor: a.glassBorder,
+        toolbarIconAlignment: WrapAlignment.start,
+        buttonOptions: const QuillSimpleToolbarButtonOptions(
+          fontFamily: QuillToolbarFontFamilyButtonOptions(
+            items: editorFonts,
+            renderFontFamilies: false,
+            defaultDisplayText: 'Font',
+          ),
+          fontSize: QuillToolbarFontSizeButtonOptions(
+            items: editorFontSizes,
+            defaultDisplayText: 'Size',
+          ),
+        ),
+      ),
+    );
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: mobile ? 8 : 20),
       child: Center(
@@ -351,33 +384,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
             strong: true,
             radius: 18,
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: QuillSimpleToolbar(
-              controller: _controller!,
-              config: QuillSimpleToolbarConfig(
-                multiRowsDisplay: !mobile,
-                showAlignmentButtons: true,
-                showSearchButton: false,
-                showSubscript: false,
-                showSuperscript: false,
-                showDirection: false,
-                showSmallButton: false,
-                showLineHeightButton: false,
-                color: Colors.transparent,
-                sectionDividerColor: a.glassBorder,
-                toolbarIconAlignment: WrapAlignment.start,
-                buttonOptions: const QuillSimpleToolbarButtonOptions(
-                  fontFamily: QuillToolbarFontFamilyButtonOptions(
-                    items: editorFonts,
-                    renderFontFamilies: false,
-                    defaultDisplayText: 'Font',
-                  ),
-                  fontSize: QuillToolbarFontSizeButtonOptions(
-                    items: editorFontSizes,
-                    defaultDisplayText: 'Size',
-                  ),
-                ),
-              ),
-            ),
+            child: mobile ? _ScrollingToolbar(child: toolbar) : toolbar,
           ),
         ),
       ),
@@ -419,6 +426,12 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       controller: _title,
       autofocus: _isNew,
       maxLength: 255,
+      // Long titles wrap instead of scrolling off-screen, but stay one line of
+      // text: Enter moves to the editor and pasted line breaks are dropped.
+      minLines: 1,
+      maxLines: null,
+      keyboardType: TextInputType.text,
+      inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'[\r\n]'))],
       textCapitalization: TextCapitalization.sentences,
       textInputAction: TextInputAction.next,
       style: (mobile ? text.headlineMedium : text.headlineLarge),
@@ -544,6 +557,30 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// One horizontally scrolling row of toolbar buttons, with the edges faded
+/// so it is obvious there is more to scroll to.
+class _ScrollingToolbar extends StatelessWidget {
+  const _ScrollingToolbar({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (rect) => const LinearGradient(
+        colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
+        stops: [0, 0.03, 0.92, 1],
+      ).createShader(rect),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: child,
+      ),
     );
   }
 }

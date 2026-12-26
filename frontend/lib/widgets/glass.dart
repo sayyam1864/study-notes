@@ -125,7 +125,9 @@ class GlassPill extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: a.isDark || a.highContrast ? Color.lerp(c, a.textPrimary, a.highContrast ? 1 : 0.35) : Color.lerp(c, Colors.black, 0.35),
+                color: a.isDark || a.highContrast
+                    ? Color.lerp(c, a.textPrimary, a.highContrast ? 1 : 0.35)
+                    : Color.lerp(c, Colors.black, 0.35),
                 fontSize: dense ? 11.5 : 12.5,
                 fontWeight: FontWeight.w600,
               ),

@@ -46,8 +46,8 @@ class SubjectsScreen extends StatelessWidget {
           if (!store.loaded && store.loading)
             const SliverToBoxAdapter(child: LinearProgressIndicator())
           else if (store.subjects.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
+            SliverCenterFill(
+              trailingExtent: bottomNavClearance(context),
               child: EmptyState(
                 icon: Icons.folder_open_rounded,
                 title: 'Organise by subject',

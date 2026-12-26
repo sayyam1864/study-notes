@@ -21,8 +21,7 @@ class AuroraBackground extends StatefulWidget {
 }
 
 class _AuroraBackgroundState extends State<AuroraBackground> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: const Duration(seconds: 40));
+  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(seconds: 40));
 
   @override
   void didChangeDependencies() {

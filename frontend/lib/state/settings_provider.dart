@@ -91,8 +91,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   void setTextSize(TextSize v) => _set(() => _textSize = v, (p) => p.setString('text_size', v.name));
-  void setColorBlindMode(ColorBlindMode v) =>
-      _set(() => _colorBlindMode = v, (p) => p.setString('color_blind_mode', v.name));
+  void setColorBlindMode(ColorBlindMode v) => _set(() => _colorBlindMode = v, (p) => p.setString('color_blind_mode', v.name));
   void setDarkMode(bool v) => _set(() => _darkMode = v, (p) => p.setBool('dark_mode', v));
   void setHighContrast(bool v) => _set(() => _highContrast = v, (p) => p.setBool('high_contrast', v));
   void setReduceMotion(bool v) => _set(() => _reduceMotion = v, (p) => p.setBool('reduce_motion', v));

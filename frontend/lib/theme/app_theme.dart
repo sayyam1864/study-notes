@@ -377,8 +377,16 @@ class AppTheme {
 
 /// Colours offered when creating a subject.
 const subjectColors = <String>[
-  '#8B5CF6', '#6366F1', '#3B82F6', '#06B6D4', '#14B8A6',
-  '#22C55E', '#EAB308', '#F97316', '#EF4444', '#EC4899',
+  '#8B5CF6',
+  '#6366F1',
+  '#3B82F6',
+  '#06B6D4',
+  '#14B8A6',
+  '#22C55E',
+  '#EAB308',
+  '#F97316',
+  '#EF4444',
+  '#EC4899',
 ];
 
 /// Icons offered for subjects (keys must match the backend's allow-list).

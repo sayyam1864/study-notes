@@ -103,9 +103,7 @@ class NotesStore extends ChangeNotifier {
     notifyListeners();
     try {
       final res = await api.get('/shared-notes');
-      _shared = ((res['notes'] as List?) ?? const [])
-          .map((n) => SharedNote.fromJson(n as Map<String, dynamic>))
-          .toList();
+      _shared = ((res['notes'] as List?) ?? const []).map((n) => SharedNote.fromJson(n as Map<String, dynamic>)).toList();
     } on ApiException catch (e) {
       _error ??= e.message;
     } finally {
@@ -226,9 +224,7 @@ class NotesStore extends ChangeNotifier {
 
   Future<List<ShareRecipient>> recipients(int noteId) async {
     final res = await api.get('/notes/$noteId/shares');
-    return ((res['recipients'] as List?) ?? const [])
-        .map((r) => ShareRecipient.fromJson(r as Map<String, dynamic>))
-        .toList();
+    return ((res['recipients'] as List?) ?? const []).map((r) => ShareRecipient.fromJson(r as Map<String, dynamic>)).toList();
   }
 
   Future<void> revokeShare(int noteId, int userId) async {

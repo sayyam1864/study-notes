@@ -111,11 +111,17 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                               spacing: 16,
                               runSpacing: 6,
                               children: [
-                                _Info(icon: Icons.edit_calendar_rounded, text: 'Edited ${relativeDate(note.updatedAt).toLowerCase()}', tooltip: fullDate(note.updatedAt)),
+                                _Info(
+                                    icon: Icons.edit_calendar_rounded,
+                                    text: 'Edited ${relativeDate(note.updatedAt).toLowerCase()}',
+                                    tooltip: fullDate(note.updatedAt)),
                                 _Info(icon: Icons.notes_rounded, text: plural(note.wordCount, 'word')),
                                 _Info(icon: Icons.timer_outlined, text: '${note.readingMinutes} min read'),
                                 if (note.shareCount > 0)
-                                  _Info(icon: Icons.group_rounded, text: 'Shared with ${plural(note.shareCount, 'person', 'people')}', color: a.accent2),
+                                  _Info(
+                                      icon: Icons.group_rounded,
+                                      text: 'Shared with ${plural(note.shareCount, 'person', 'people')}',
+                                      color: a.accent2),
                               ],
                             ),
                             const SizedBox(height: 24),
@@ -188,7 +194,8 @@ class _TopBar extends StatelessWidget {
               }
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'move', child: ListTile(leading: Icon(Icons.drive_file_move_outline), title: Text('Move to subject'))),
+              const PopupMenuItem(
+                  value: 'move', child: ListTile(leading: Icon(Icons.drive_file_move_outline), title: Text('Move to subject'))),
               const PopupMenuItem(value: 'duplicate', child: ListTile(leading: Icon(Icons.copy_all_rounded), title: Text('Duplicate'))),
               PopupMenuItem(
                 value: 'delete',

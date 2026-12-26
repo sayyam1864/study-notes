@@ -52,8 +52,13 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
-    final store = context.read<NotesStore>();
-    if (!store.loaded && !store.loading) store.loadAll();
+    // loadAll() notifies listeners immediately, which is not allowed while
+    // the tree is still building, so start it once this frame is done.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final store = context.read<NotesStore>();
+      if (!store.loaded && !store.loading) store.loadAll();
+    });
   }
 
   void _go(int index) => widget.shell.goBranch(index, initialLocation: index == widget.shell.currentIndex);
@@ -141,61 +146,66 @@ class _Sidebar extends StatelessWidget {
               else
                 Center(child: _RoundAdd(onPressed: onNew)),
               const SizedBox(height: 18),
-              for (var i = 0; i < _destinations.length; i++)
-                _NavItem(
-                  dest: _destinations[i],
-                  selected: i == index && !(i == 0 && activeSubject != null && expanded),
-                  expanded: expanded,
-                  count: counts[i],
-                  onTap: () => onSelect(i),
-                ),
-              if (expanded) ...[
-                const SizedBox(height: 18),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text('SUBJECTS',
-                            style: TextStyle(color: a.textMuted, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.2)),
+              // Nav links and subjects scroll together, so a short window
+              // never squeezes the brand, the New note button or the user tile.
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    for (var i = 0; i < _destinations.length; i++)
+                      _NavItem(
+                        dest: _destinations[i],
+                        selected: i == index && !(i == 0 && activeSubject != null && expanded),
+                        expanded: expanded,
+                        count: counts[i],
+                        onTap: () => onSelect(i),
                       ),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () async {
-                          final id = await showSubjectEditor(context);
-                          if (id != null && context.mounted) context.go('/notes?subject=$id');
-                        },
-                        child: Tooltip(message: 'New subject', child: Icon(Icons.add_rounded, size: 18, color: a.textMuted)),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Expanded(
-                  child: store.subjects.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          child: Text('Group notes by course, e.g. "HCI" or "Databases".',
-                              style: Theme.of(context).textTheme.bodySmall),
-                        )
-                      : ListView(
-                          padding: EdgeInsets.zero,
+                    if (expanded) ...[
+                      const SizedBox(height: 18),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Row(
                           children: [
-                            for (final s in store.subjects)
-                              _SubjectLink(
-                                name: s.name,
-                                color: hexColor(s.color),
-                                count: s.noteCount,
-                                selected: index == 0 && activeSubject == '${s.id}',
-                                onTap: () => context.go('/notes?subject=${s.id}'),
-                              ),
+                            Expanded(
+                              child: Text('SUBJECTS',
+                                  style: TextStyle(color: a.textMuted, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.2)),
+                            ),
+                            InkWell(
+                              borderRadius: BorderRadius.circular(8),
+                              onTap: () async {
+                                final id = await showSubjectEditor(context);
+                                if (id != null && context.mounted) context.go('/notes?subject=$id');
+                              },
+                              child: Tooltip(message: 'New subject', child: Icon(Icons.add_rounded, size: 18, color: a.textMuted)),
+                            ),
                           ],
                         ),
+                      ),
+                      const SizedBox(height: 6),
+                      if (store.subjects.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          child: Text('Group notes by course, e.g. "HCI" or "Databases".', style: Theme.of(context).textTheme.bodySmall),
+                        )
+                      else
+                        for (final s in store.subjects)
+                          _SubjectLink(
+                            name: s.name,
+                            color: hexColor(s.color),
+                            count: s.noteCount,
+                            selected: index == 0 && activeSubject == '${s.id}',
+                            onTap: () => context.go('/notes?subject=${s.id}'),
+                          ),
+                    ],
+                  ],
                 ),
-              ] else
-                const Spacer(),
+              ),
               const SizedBox(height: 12),
-              _UserTile(expanded: expanded, name: auth.user?.displayName ?? '', email: auth.user?.email ?? '', initials: auth.user?.initials ?? '?'),
+              _UserTile(
+                  expanded: expanded,
+                  name: auth.user?.displayName ?? '',
+                  email: auth.user?.email ?? '',
+                  initials: auth.user?.initials ?? '?'),
             ],
           ),
         ),
@@ -267,7 +277,8 @@ class _RoundAdd extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: a.accentGradient,
                 border: a.highContrast ? Border.all(color: a.glassBorder, width: 2) : null,
-                boxShadow: a.highContrast ? null : [BoxShadow(color: a.accent.withValues(alpha: 0.5), blurRadius: 18, offset: const Offset(0, 6))],
+                boxShadow:
+                    a.highContrast ? null : [BoxShadow(color: a.accent.withValues(alpha: 0.5), blurRadius: 18, offset: const Offset(0, 6))],
               ),
               child: Icon(Icons.add_rounded, color: a.onAccent, size: 28),
             ),
@@ -298,7 +309,7 @@ class _NavItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          height: 46,
+          constraints: const BoxConstraints(minHeight: 46),
           padding: EdgeInsets.symmetric(horizontal: expanded ? 12 : 0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
@@ -358,8 +369,8 @@ class _SubjectLink extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          height: 38,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          constraints: const BoxConstraints(minHeight: 38),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: selected ? color.withValues(alpha: 0.16) : Colors.transparent,
@@ -372,7 +383,8 @@ class _SubjectLink extends StatelessWidget {
                 child: Text(name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: selected ? a.textPrimary : a.textSecondary, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+                    style: TextStyle(
+                        color: selected ? a.textPrimary : a.textSecondary, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
               ),
               Text('$count', style: TextStyle(color: a.textMuted, fontSize: 12)),
             ],
@@ -418,7 +430,8 @@ class _UserTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: a.textPrimary, fontWeight: FontWeight.w700)),
+                Text(name,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: a.textPrimary, fontWeight: FontWeight.w700)),
                 Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
@@ -612,5 +625,4 @@ class PageBody extends StatelessWidget {
 }
 
 /// Bottom padding so content clears the floating mobile nav bar.
-double bottomNavClearance(BuildContext context) =>
-    Breakpoints.isMobile(context) ? 110 + MediaQuery.paddingOf(context).bottom : 32;
+double bottomNavClearance(BuildContext context) => Breakpoints.isMobile(context) ? 110 + MediaQuery.paddingOf(context).bottom : 32;
