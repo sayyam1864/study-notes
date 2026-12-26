@@ -1,0 +1,11 @@
+backend/venv
+backend/instance
+backend/tests
+**/__pycache__
+frontend/build
+frontend/.dart_tool
+study_notes_app
+uploads
+*.db
+docs
+.github
