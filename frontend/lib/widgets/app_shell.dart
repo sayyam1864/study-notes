@@ -260,27 +260,35 @@ class _RoundAdd extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.aurora;
+    // The gradient and glow sit on a DecoratedBox outside the Material: ink
+    // painted on a Material is clipped to its rectangle, which cut the round
+    // glow off into a visible square.
     return Tooltip(
       message: 'New note (Ctrl+N)',
       child: Semantics(
         button: true,
         label: 'New note',
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onPressed,
-            customBorder: const CircleBorder(),
-            child: Ink(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: a.accentGradient,
-                border: a.highContrast ? Border.all(color: a.glassBorder, width: 2) : null,
-                boxShadow:
-                    a.highContrast ? null : [BoxShadow(color: a.accent.withValues(alpha: 0.5), blurRadius: 18, offset: const Offset(0, 6))],
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: a.accentGradient,
+            border: a.highContrast ? Border.all(color: a.glassBorder, width: 2) : null,
+            boxShadow:
+                a.highContrast ? null : [BoxShadow(color: a.accent.withValues(alpha: 0.5), blurRadius: 18, offset: const Offset(0, 6))],
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onPressed,
+              customBorder: const CircleBorder(),
+              splashColor: Colors.white24,
+              child: SizedBox(
+                width: 52,
+                height: 52,
+                child: Icon(Icons.add_rounded, color: a.onAccent, size: 28),
               ),
-              child: Icon(Icons.add_rounded, color: a.onAccent, size: 28),
             ),
           ),
         ),
