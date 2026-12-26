@@ -1,0 +1,35 @@
+# ── Python ──────────────────────────────
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# ── Local data (never commit) ───────────
+*.db
+*.db.bak
+*.sqlite3
+instance/
+uploads/
+.env
+.env.*
+!.env.example
+
+# ── Flutter / Dart ──────────────────────
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+
+# ── Deployment / tooling ────────────────
+.vercel/
+node_modules/
+.github/modernize/
+
+# ── OS / editor ─────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
