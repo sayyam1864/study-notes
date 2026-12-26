@@ -218,3 +218,54 @@ def test_cannot_file_note_under_someone_elses_subject(client):
 def test_unknown_api_route_returns_json(client):
     res = client.get("/api/does-not-exist")
     assert res.status_code == 404 and "error" in res.get_json()
+
+
+# ── Demo accounts and the daily reset job ─────────────────────────────────────
+
+def login(client, email, password="demo1234"):
+    res = client.post("/api/auth/login", json={"email": email, "password": password})
+    assert res.status_code == 200, res.get_json()
+    return {"Authorization": f"Bearer {res.get_json()['token']}"}
+
+
+def test_demo_reset_endpoint_requires_the_cron_secret(client):
+    # Disabled entirely until CRON_SECRET is configured.
+    assert client.get("/api/cron/reset-demo").status_code == 404
+    client.application.config["CRON_SECRET"] = "cron-secret"
+    assert client.get("/api/cron/reset-demo").status_code == 401
+    assert client.get("/api/cron/reset-demo", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    res = client.get("/api/cron/reset-demo", headers={"Authorization": "Bearer cron-secret"})
+    assert res.status_code == 200
+    assert res.get_json()["notes"] == 8 and res.get_json()["subjects"] == 4
+
+
+def test_demo_reset_restores_demo_accounts_and_spares_real_users(client):
+    client.application.config["CRON_SECRET"] = "cron-secret"
+    cron = {"Authorization": "Bearer cron-secret"}
+    assert client.get("/api/cron/reset-demo", headers=cron).status_code == 200
+
+    student = login(client, "student@demo.app")
+    notes = client.get("/api/notes", headers=student).get_json()["notes"]
+    assert len(notes) == 7
+    assert len(client.get("/api/shared-notes", headers=student).get_json()["notes"]) == 1
+
+    # A real user keeps their own note and a copy of a demo note...
+    alice = signup(client)
+    own = create_note(client, alice, title="Alice's note")
+    # ...while a visitor vandalises the demo account.
+    for n in notes:
+        client.delete(f"/api/notes/{n['id']}", headers=student)
+    client.patch("/api/auth/me", json={"display_name": "Vandal"}, headers=student)
+    create_note(client, student, title="Spam")
+    client.post(f"/api/notes/{own['id']}/share", json={"emails": ["student@demo.app"]}, headers=alice)
+
+    assert client.get("/api/cron/reset-demo", headers=cron).status_code == 200
+
+    student = login(client, "student@demo.app")
+    titles = {n["title"] for n in client.get("/api/notes", headers=student).get_json()["notes"]}
+    assert len(titles) == 7 and "Spam" not in titles
+    assert client.get("/api/auth/me", headers=student).get_json()["user"]["display_name"] == "Ayesha Khan"
+    shared = client.get("/api/shared-notes", headers=student).get_json()["notes"]
+    assert [n["title"] for n in shared] == ["Assignment 2: usability evaluation brief"]
+    # Alice's own note is untouched.
+    assert client.get(f"/api/notes/{own['id']}", headers=alice).get_json()["title"] == "Alice's note"

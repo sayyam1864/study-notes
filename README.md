@@ -16,6 +16,9 @@ Built as a Human-Computer Interaction (HCI) semester project at COMSATS Universi
 
 ### [▶ Live demo: study-notes-drab.vercel.app](https://study-notes-drab.vercel.app)
 
+Sign in as **`student@demo.app`** or **`teacher@demo.app`** with password **`demo1234`**, or create your own account.<br>
+The demo accounts are shared by every visitor and reset to their sample notes every day.
+
 <img src="docs/screenshots/notes.png" alt="Notes dashboard with the glass sidebar, stats and colour-coded note cards" width="900">
 
 </div>
@@ -126,7 +129,7 @@ Debug builds call `http://localhost:5000/api`. To point at another API, pass `--
 | Student | `student@demo.app` |
 | Teacher | `teacher@demo.app` |
 
-The teacher has shared an assignment brief with the student, so you can see sharing from both sides.
+The teacher has shared an assignment brief with the student, so you can see sharing from both sides. Running `seed_demo.py` again restores the demo accounts without touching any other user.
 
 ## Deploy to Vercel
 
@@ -141,14 +144,20 @@ The whole app (frontend and API) deploys as one Vercel project.
    The API refuses to start on Vercel without it, because the development fallback key is public.
 4. Deploy. The build script downloads Flutter, builds the web app, and Vercel serves it with the API under `/api`. Database tables are created automatically when the API first starts.
 
-Optional: set `FLUTTER_VERSION` (a Flutter git tag such as `3.32.0`) to pin the SDK. To load the demo data into production, run `python backend/seed_demo.py` locally with `DATABASE_URL` set to the Neon connection string.
+Optional extras:
+
+- `FLUTTER_VERSION`: a Flutter git tag (such as `3.32.0`) to pin the SDK used for the build.
+- `CRON_SECRET`: any long random string. It turns on the daily job in `vercel.json` that restores the public demo accounts (Vercel Cron calls `/api/cron/reset-demo` with this secret). To load the demo accounts straight away, call it once yourself:
+  ```bash
+  curl -H "Authorization: Bearer <CRON_SECRET>" https://<your-app>.vercel.app/api/cron/reset-demo
+  ```
 
 See [`.env.example`](.env.example) for every setting.
 
 ## Tests
 
 ```bash
-cd backend && pytest -q        # API: auth, notes, files, sharing, subjects
+cd backend && pytest -q        # API: auth, notes, files, sharing, subjects, demo reset
 cd frontend && flutter test    # filtering, sorting, parsing
 ```
 
@@ -174,6 +183,7 @@ All endpoints are under `/api`. Everything except sign-up, login and health need
 | `GET` `POST` | `/subjects` | List (with note counts) or create subjects |
 | `PATCH` `DELETE` | `/subjects/<id>` | Rename or recolour; delete (its notes become unfiled) |
 | `GET` | `/health` | Health check |
+| `GET` | `/cron/reset-demo` | Restore the demo accounts (Vercel Cron only, needs `CRON_SECRET`) |
 
 ## What changed in v2
 

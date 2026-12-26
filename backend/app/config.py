@@ -68,11 +68,16 @@ class Config:
     # Comma-separated list of allowed origins for CORS ("*" for any).
     CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "*")
 
+    # Shared secret for the daily demo-reset cron job (Vercel sends it as a
+    # Bearer token). Leave unset to disable /api/cron/reset-demo.
+    CRON_SECRET = os.environ.get("CRON_SECRET")
+
 
 class TestConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     JWT_SECRET_KEY = "test-secret-key-that-is-long-enough-for-hs256"
+    CRON_SECRET = None
 
 
 def check_secret(app) -> None:

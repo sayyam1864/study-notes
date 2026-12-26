@@ -11,6 +11,9 @@
       "excludeFiles": "{frontend/**,docs/**,backend/tests/**,backend/instance/**,backend/venv/**}"
     }
   },
+  "crons": [
+    { "path": "/api/cron/reset-demo", "schedule": "0 3 * * *" }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
