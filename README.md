@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/brand/avatar-512.png" alt="Study Notes logo" width="96">
+
 # Study Notes
 
 **A note-taking app for students and teachers: rich-text notes, colour-coded subjects, attachments and sharing, designed around accessibility.**
@@ -11,6 +13,8 @@ Built as a Human-Computer Interaction (HCI) semester project at COMSATS Universi
 ![Flask](https://img.shields.io/badge/Flask-3-000000?logo=flask&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/Postgres-Neon-4169E1?logo=postgresql&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
+
+### [▶ Live demo: study-notes-drab.vercel.app](https://study-notes-drab.vercel.app)
 
 <img src="docs/screenshots/notes.png" alt="Notes dashboard with the glass sidebar, stats and colour-coded note cards" width="900">
 
